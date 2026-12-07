@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { NAV, SKILLS, PROJECTS, CERTS, LEETCODE as LC } from "./data";
+import { NAV, SKILLS, PROJECTS, CERTS, EXTRA, LEETCODE as LC } from "./data";
 import { Reveal, GlowCard, Counter, Head } from "./ui";
+
+const TOTAL = LC.levels.reduce((a, l) => a + l.n, 0);
 
 function Ring() {
   const R = 70, C = 2 * Math.PI * R;
@@ -9,16 +11,16 @@ function Ring() {
     <svg viewBox="0 0 180 180" className="ring">
       <circle cx="90" cy="90" r={R} fill="none" stroke="#1a1a1f" strokeWidth="12" />
       {LC.levels.map((l) => {
-        const len = (l.n / LC.solved) * C - 4;
+        const len = (l.n / TOTAL) * C - 4;
         const el = (
           <circle key={l.name} cx="90" cy="90" r={R} fill="none" stroke={l.c} strokeWidth="12"
             strokeLinecap="round" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset}
             transform="rotate(-90 90 90)" />
         );
-        offset += (l.n / LC.solved) * C;
+        offset += (l.n / TOTAL) * C;
         return el;
       })}
-      <text x="90" y="92" textAnchor="middle" className="ring-n">{LC.solved}</text>
+      <text x="90" y="92" textAnchor="middle" className="ring-n">{LC.solvedLabel}</text>
       <text x="90" y="112" textAnchor="middle" className="ring-l">solved</text>
     </svg>
   );
@@ -26,6 +28,9 @@ function Ring() {
 
 export default function App() {
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState("tech");
+  const certs = tab === "tech" ? CERTS : EXTRA;
+
   return (
     <>
       <nav className="nav">
@@ -44,11 +49,11 @@ export default function App() {
         <div className="hero-txt">
           <span className="kicker mono">B.TECH CSE · CLASS OF 2027</span>
           <h1 className="display"><span className="grad">Full-stack</span> developer who ships.</h1>
-       <p>
-  I work across the MERN and Next.js/PostgreSQL stacks and practise DSA in C++.
-  I care about clean architecture as much as clean UI, and I'm currently looking
-  for internship opportunities where I can build things that ship.
-</p>
+          <p>
+            I work across the MERN and Next.js/PostgreSQL stacks and practise DSA in C++.
+            I care about clean architecture as much as clean UI, and I'm currently looking
+            for internship opportunities where I can build things that ship.
+          </p>
           <div className="row">
             <a href="#work" className="btn solid">View my work →</a>
             <a href="#contact" className="btn ghost">Get in touch</a>
@@ -64,7 +69,7 @@ export default function App() {
         <div className="grid2">
           <Reveal><GlowCard c="var(--blue)">
             <div className="glyph">⌘</div><h3 className="display">The Build</h3>
-            <p>I'm a B.Tech Computer Science student specializing in full-stack web development with the MERN stack. I like projects that force me to think about architecture end to end — auth, data modeling, and the UI someone actually has to use.</p>
+            <p>I'm a B.Tech Computer Science student specializing in full-stack web development with the MERN stack. I like projects that force me to think about architecture end to end — auth, data modeling, encryption, and the UI someone actually has to use.</p>
           </GlowCard></Reveal>
           <Reveal delay={120}><GlowCard c="var(--orange)">
             <div className="glyph">▲</div><h3 className="display">The Logic</h3>
@@ -90,12 +95,12 @@ export default function App() {
 
       {/* WORK */}
       <section id="work" className="sec">
-        <Head kicker="WORK" title="Featured projects" text="Three shipped, deployed builds — from a subscription tracker to a full rental platform and a real-time weather app." />
-        <div className="grid3 tall">
+        <Head kicker="WORK" title="Featured projects" text="Four shipped, deployed builds — a password manager, a subscription tracker, a rental platform and a real-time weather app." />
+        <div className="grid2 tall">
           {PROJECTS.map((p, i) => (
             <Reveal key={p.name} delay={i * 100}>
               <GlowCard c={p.c} className="proj">
-                <span className="mono mute">{p.year}</span>
+                <span className="mono mute">{p.year}{p.role ? ` · ${p.role}` : ""}</span>
                 <h3 className="display big">{p.name}</h3>
                 <p className="tag" style={{ color: p.c }}>{p.tagline}</p>
                 <div className="chips small mono">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
@@ -112,14 +117,30 @@ export default function App() {
 
       {/* CERTIFICATES */}
       <section id="certs" className="sec">
-        <Head kicker="CERTIFICATES" title="Proof of learning" text="Courses and trainings I've completed." />
-        <div className="grid3">
-          {CERTS.map((c, i) => (
-            <Reveal key={c.title} delay={i * 100}>
+        <Head kicker="CERTIFICATES" title="Proof of learning" text="Courses, assessments and the things I do beyond code." />
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "tech"} className={`tab ${tab === "tech" ? "on" : ""}`} onClick={() => setTab("tech")}>Technical</button>
+          <button role="tab" aria-selected={tab === "extra"} className={`tab ${tab === "extra" ? "on" : ""}`} onClick={() => setTab("extra")}>Beyond code</button>
+        </div>
+        <div className="grid3" key={tab}>
+          {certs.map((c, i) => (
+            <Reveal key={c.title} delay={i * 80}>
               <GlowCard c={c.c} className="cert">
-                <div className="cert-img">
-                  <img src={c.img} alt={c.title} onError={(e) => (e.currentTarget.style.display = "none")} />
-                </div>
+                {c.score ? (
+                  <div className="score">
+                    <b>{c.score.big}</b>
+                    <span>{c.score.label}</span>
+                    <dl>
+                      {c.stats.map(([k, v]) => (
+                        <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : (
+                  <div className="cert-img">
+                    <img src={c.img} alt={c.title} loading="lazy" onError={(e) => (e.currentTarget.style.display = "none")} />
+                  </div>
+                )}
                 <h3 className="display">{c.title}</h3>
                 <p className="mute">{c.by}</p>
               </GlowCard>
@@ -147,7 +168,7 @@ export default function App() {
                 {LC.levels.map((l) => (
                   <div key={l.name}>
                     <div className="bar-h"><span>{l.name}</span><b style={{ color: l.c }}>{l.n}</b></div>
-                    <div className="bar"><i style={{ width: `${(l.n / LC.solved) * 100}%`, background: l.c }} /></div>
+                    <div className="bar"><i style={{ width: `${(l.n / TOTAL) * 100}%`, background: l.c }} /></div>
                   </div>
                 ))}
               </div>
@@ -172,7 +193,7 @@ export default function App() {
               <h2 className="display">Want the full picture?</h2>
               <p className="mute">Grab a PDF copy of my resume — education, full project details, and certifications in one place.</p>
             </div>
-           <a href="/Alfee_Khan_Resume.pdf" download="Alfee_Khan_Resume.pdf" className="btn solid">Download résumé ↓</a>
+            <a href="/Alfee_Khan_Resume.pdf" download="Alfee_Khan_Resume.pdf" className="btn solid">Download résumé ↓</a>
           </GlowCard>
         </Reveal>
       </section>
@@ -182,7 +203,7 @@ export default function App() {
         <Reveal>
           <span className="kicker mono">CONTACT</span>
           <h2 className="display">Let's build <span className="grad">something.</span></h2>
-          <p>I'm currently looking for internship and full-stack opportunities for 2026 — and always happy to talk through an idea or a codebase.</p>
+          <p>I'm currently looking for internship and full-stack opportunities — and always happy to talk through an idea or a codebase.</p>
           <a href="mailto:alfeekhan20@gmail.com" className="btn solid">Say hello →</a>
           <div className="flinks mono">
             <a href="https://github.com/Alfee123-web" target="_blank" rel="noreferrer">GitHub</a>

@@ -105,3 +105,37 @@ a{color:inherit;text-decoration:none}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
 .reveal.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.reveal{opacity:1;transform:none;transition:none}}
+
+
+/* ===== Append this to the bottom of src/index.css ===== */
+
+/* Certificate tabs */
+.tabs { display: flex; gap: 8px; margin: 0 0 28px; flex-wrap: wrap; }
+.tab {
+  font: inherit; color: inherit; cursor: pointer;
+  padding: 10px 20px; border-radius: 999px;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.16);
+  opacity: 0.7; transition: opacity 0.2s, background 0.2s, border-color 0.2s;
+}
+.tab:hover { opacity: 1; }
+.tab.on { opacity: 1; background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.45); }
+.tab:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* TCS iON NQT score card (sits where a certificate image would) */
+.score { padding: 8px 4px 18px; }
+.score b {
+  display: block; font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 1;
+  letter-spacing: -0.02em; color: var(--c);
+}
+.score > span { display: block; margin-top: 6px; opacity: 0.7; font-size: 0.9rem; }
+.score dl { margin: 18px 0 0; display: grid; gap: 8px; }
+.score dl div {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.score dt { opacity: 0.75; }
+.score dd { margin: 0; font-weight: 600; }
+
+/* Keep tall project cards even in the 2-column layout */
+.grid2.tall { align-items: stretch; }
+.grid2.tall > * { height: 100%; }
